@@ -5,13 +5,14 @@
 //   VITE_COGNITO_CLIENT_ID=7335ahr2470qjvv7635kfr7d4n
 //   VITE_COGNITO_REDIRECT_URI=http://localhost:5173
 
-const DOMAIN = (import.meta.env.VITE_COGNITO_DOMAIN as string).replace(/\/$/, "");
+const DOMAIN = String(import.meta.env.VITE_COGNITO_DOMAIN ?? "").replace(/\/$/, "");
 const CLIENT_ID = import.meta.env.VITE_COGNITO_CLIENT_ID as string;
 const REDIRECT_URI = import.meta.env.VITE_COGNITO_REDIRECT_URI as string;
 
 export type Sesion = {
   sub: string;
   correo: string;
+  nombre: string;
   rol: "Admin" | "Cliente" | null;
 };
 
@@ -65,7 +66,15 @@ export const login = async (): Promise<void> => {
  * Llámalo UNA vez al cargar la app (por ejemplo en main.tsx o en App.tsx dentro de un useEffect).
  * Devuelve la sesión si venía de un login, o null si no había código en la URL.
  */
-export const procesarCallback = async (): Promise<Sesion | null> => {
+let callbackEnCurso: Promise<Sesion | null> | null = null;
+
+// Memoizado: React StrictMode ejecuta los efectos dos veces en desarrollo y el code de Cognito es de un solo uso.
+export const procesarCallback = (): Promise<Sesion | null> => {
+  if (!callbackEnCurso) callbackEnCurso = procesarCallbackInterno();
+  return callbackEnCurso;
+};
+
+const procesarCallbackInterno = async (): Promise<Sesion | null> => {
   const url = new URL(window.location.href);
   const code = url.searchParams.get("code");
   if (!code) return null;
@@ -98,7 +107,19 @@ export const procesarCallback = async (): Promise<Sesion | null> => {
   sessionStorage.removeItem("pkce_state");
   window.history.replaceState({}, document.title, window.location.pathname); // limpia ?code=
 
-  return getSesion();
+  const sesion = getSesion();
+  if (sesion) guardarUsuarioLocal(sesion);
+  return sesion;
+};
+
+/** El resto de la app lee "usuario" y "rol" de localStorage (rol en mayúsculas: ADMIN / CLIENTE). */
+const guardarUsuarioLocal = (s: Sesion): void => {
+  const rol = s.rol === "Admin" ? "ADMIN" : "CLIENTE";
+  localStorage.setItem(
+    "usuario",
+    JSON.stringify({ id: 0, sub: s.sub, nombre: s.nombre, correo: s.correo, rol })
+  );
+  localStorage.setItem("rol", rol);
 };
 
 /** Datos del usuario logueado (o null). Rol sale del grupo de Cognito: Admin o Cliente. */
@@ -111,8 +132,9 @@ export const getSesion = (): Sesion | null => {
     if (a.exp && a.exp * 1000 < Date.now()) return null; // token vencido
     const grupos: string[] = a["cognito:groups"] ?? [];
     const rol = grupos.includes("Admin") ? "Admin" : grupos.includes("Cliente") ? "Cliente" : null;
-    const correo = id ? decodeJwt(id).email ?? a.username : a.username;
-    return { sub: a.sub, correo, rol };
+    const correo: string = id ? decodeJwt(id).email ?? a.username : a.username;
+    const nombre: string = (id && decodeJwt(id).name) || correo.split("@")[0];
+    return { sub: a.sub, correo, nombre, rol };
   } catch {
     return null;
   }
@@ -120,8 +142,7 @@ export const getSesion = (): Sesion | null => {
 
 /** Cierra sesión local y en Cognito. */
 export const logout = (): void => {
-  localStorage.removeItem("token");
-  localStorage.removeItem("idToken");
+  ["token", "idToken", "usuario", "rol"].forEach((k) => localStorage.removeItem(k));
   const params = new URLSearchParams({ client_id: CLIENT_ID, logout_uri: REDIRECT_URI });
   window.location.assign(`${DOMAIN}/logout?${params}`);
 };

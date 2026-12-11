@@ -4,7 +4,7 @@ import { getProductos, actualizarProducto, createProducto, eliminarProducto } fr
 import type { Producto } from '../../../service/gateway/Dto/Dtos'
 import Swal from 'sweetalert2'
 
-const BASE_URL = "http://localhost:8080/uploads/productos/" 
+const BASE_URL = `${import.meta.env.VITE_API_URL ?? "http://localhost:8080"}/uploads/productos/` 
 
 export default function ProductManager() {
   const [productos, setProductos] = useState<Producto[]>([])

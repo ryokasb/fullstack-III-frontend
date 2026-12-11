@@ -2,38 +2,23 @@ import './login.css'
 import Logo from "../../img/logosmart.png";
 import { useNavigate } from "react-router-dom";
 import { useState } from "react";
-import { login } from "../../service/gateway/gatewayService";
-import { FaEye, FaEyeSlash } from "react-icons/fa";
+import { loginCognito } from "../../service/gateway/gatewayService";
 
-interface LoginProps {
-  onLogin: () => void;
-}
-
-export default function Login({ onLogin }: LoginProps) {
+// El inicio de sesión lo resuelve Cognito (Hosted UI, OAuth 2.0 / OpenID Connect con PKCE).
+// Al volver, AppRouter procesa el callback y guarda el usuario.
+export default function Login(_props: { onLogin: () => void }) {
   const navigate = useNavigate();
-  const [correo, setCorreo] = useState("");
-  const [contraseña, setContraseña] = useState("");
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
-  const [verContraseña, setVerContraseña] = useState(false);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setError("");
     setLoading(true);
-
     try {
-      const res = await login({ correo, contraseña });
-      localStorage.setItem("token", res.token);
-      localStorage.setItem("usuario", JSON.stringify(res.usuario));
-      localStorage.setItem("rol", res.usuario.rol);
-
-      onLogin();
-
-      navigate("/");
+      await loginCognito();
     } catch (err: any) {
-      setError(err.message || "Correo o contraseña incorrectos");
-    } finally {
+      setError(err.message || "No se pudo iniciar sesión");
       setLoading(false);
     }
   };
@@ -59,34 +44,10 @@ export default function Login({ onLogin }: LoginProps) {
           <h2>Bienvenido</h2>
           <p className="login-subtitle">Inicia sesión para continuar</p>
 
-          <input
-            type="email"
-            placeholder="Correo electrónico"
-            value={correo}
-            onChange={(e) => setCorreo(e.target.value)}
-            pattern="[a-zA-Z0-9._%+\-]+@[a-zA-Z0-9.\-]+\.[a-zA-Z]{2,}"
-            onInvalid={(e) => (e.target as HTMLInputElement).setCustomValidity('Ingresa un email válido')}
-            onInput={(e) => (e.target as HTMLInputElement).setCustomValidity('')}
-            required
-          />
-
-          <div className="input-eye">
-            <input
-              type={verContraseña ? "text" : "password"}
-              placeholder="Contraseña"
-              value={contraseña}
-              onChange={(e) => setContraseña(e.target.value)}
-              required
-            />
-            <span onClick={() => setVerContraseña(prev => !prev)}>
-              {verContraseña ? <FaEyeSlash /> : <FaEye />}
-            </span>
-          </div>
-
           {error && <p className="error-msg">{error}</p>}
 
           <button type="submit" disabled={loading}>
-            {loading ? "Cargando..." : "Ingresar"}
+            {loading ? "Redirigiendo..." : "Iniciar sesión con Cognito"}
           </button>
 
           <div className='crear-cuenta'>

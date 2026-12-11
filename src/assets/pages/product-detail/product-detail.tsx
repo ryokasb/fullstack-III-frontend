@@ -73,7 +73,7 @@ export default function Productdetail() {
     )
   }
 
-  const imagenSrc = "http://localhost:8080/uploads/productos/"
+  const imagenSrc = `${import.meta.env.VITE_API_URL ?? "http://localhost:8080"}/uploads/productos/`
   const stockBajo = producto.stock <= 5
   const sinStock = producto.stock === 0
 

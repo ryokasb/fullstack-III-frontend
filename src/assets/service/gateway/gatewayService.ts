@@ -30,8 +30,8 @@ const authHeadersMultipart = (): Record<string, string> => {
 const handleResponse = async (response: Response) => {
   if (response.status === 401) {
     // Token ausente, vencido o que no es de Cognito
-    localStorage.removeItem("token");
-    localStorage.removeItem("idToken");
+    ["token", "idToken", "usuario", "rol"].forEach((k) => localStorage.removeItem(k));
+    window.location.assign("/Login");
     throw new Error("Sesión expirada o no autorizada. Inicia sesión nuevamente.");
   }
   if (response.status === 403) {

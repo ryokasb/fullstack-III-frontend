@@ -43,9 +43,9 @@ export default function PurchasingManager() {
   useEffect(() => {
     const usuarioGuardado = localStorage.getItem("usuario");
     const usuario = usuarioGuardado ? JSON.parse(usuarioGuardado) : null;
-    if (!usuario?.correo) { setLoading(false); return; }
+    if (!usuario?.sub) { setLoading(false); return; }
 
-    getPedidosPorUsuario(usuario.correo)
+    getPedidosPorUsuario(usuario.sub)
       .then(async (pedidos: Pedido[]) => {
         // Para cada detalle resolvemos el nombre del producto en paralelo
         const allRows = await Promise.all(

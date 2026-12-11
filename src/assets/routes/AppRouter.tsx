@@ -16,6 +16,7 @@ import PasswordRecovery from "../pages/passwordRecovery/passwordrecovery";
 import CodeVerify from "../pages/codeVerify/codeVerify";
 import Userprofile from "../pages/userprofile/userprofile";
 import SalesAdministrator from "../pages/adminview/salesadministrator/salesadminstrator";
+import { procesarCallback } from "../service/gateway/gatewayService";
 
 
 export const AppRouter = () => {
@@ -32,6 +33,18 @@ export const AppRouter = () => {
 
     window.addEventListener("storage", handleStorageChange);
     return () => window.removeEventListener("storage", handleStorageChange);
+  }, []);
+
+  // Regreso desde el Hosted UI de Cognito (?code=...): intercambia el code por tokens y guarda la sesión
+  useEffect(() => {
+    procesarCallback()
+      .then((sesion) => {
+        if (sesion) {
+          const guardado = localStorage.getItem("usuario");
+          setUsuario(guardado ? JSON.parse(guardado) : null);
+        }
+      })
+      .catch((err) => console.error("Error en el login con Cognito:", err));
   }, []);
 
   const handleLogin = () => {

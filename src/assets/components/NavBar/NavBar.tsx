@@ -8,7 +8,7 @@ import { useRef, useEffect, useState } from "react";
 import Swal from 'sweetalert2';
 import { useCart } from '../../hooks/UseCart'
 import type * as Dtos from "../../service/gateway/Dto/Dtos";
-import { crearPedido, completarPedido, getProductoPorId, getProductoBusqueda } from '../../service/gateway/gatewayService';
+import { crearPedido, completarPedido, getProductoPorId, getProductoBusqueda, logout } from '../../service/gateway/gatewayService';
 
 interface NavBarProps {
   onLogout: () => void;
@@ -75,10 +75,8 @@ export default function NavBar({ onLogout }: NavBarProps) {
       cancelButtonText: 'Cancelar',
     }).then((result) => {
       if (result.isConfirmed) {
-        localStorage.removeItem("token");
-        localStorage.removeItem("usuario");
-        localStorage.removeItem("rol");
         onLogout();
+        logout(); // cierra la sesión local y la del Hosted UI de Cognito
         navigate("/");
       }
     });

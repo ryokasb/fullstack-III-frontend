@@ -141,7 +141,7 @@ export default function Store() {
             >
               <div className="card__img-wrap">
                 <img
-                  src={`http://localhost:8080/uploads/productos/` + producto.imagen}
+                  src={`${import.meta.env.VITE_API_URL ?? "http://localhost:8080"}/uploads/productos/` + producto.imagen}
                   alt={producto.nombre}
                 />
                 {producto.stock === 0 && (

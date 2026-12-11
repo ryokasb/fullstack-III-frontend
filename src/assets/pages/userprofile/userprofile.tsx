@@ -1,14 +1,12 @@
 import './userprofile.css'
-import { useNavigate } from 'react-router-dom'
 import { FaUser, FaLock, FaSignOutAlt } from 'react-icons/fa'
 import { useState } from 'react'
-import { actualizarUsuario, cambiarContrasenaSinCodigo } from '../../service/gateway/gatewayService'
+import { actualizarUsuario, cambiarContrasenaSinCodigo, logout } from '../../service/gateway/gatewayService'
 import Swal from 'sweetalert2'
 
 type Seccion = 'perfil' | 'seguridad'
 
 export default function Userprofile() {
-  const navigate = useNavigate()
   const usuario = JSON.parse(localStorage.getItem('usuario') || '{}')
   const iniciales = usuario.nombre
     ? usuario.nombre.split(' ').map((n: string) => n[0]).slice(0, 2).join('').toUpperCase()
@@ -24,10 +22,7 @@ export default function Userprofile() {
   const [loading, setLoading] = useState(false)
 
   const cerrarSesion = () => {
-    localStorage.removeItem('token')
-    localStorage.removeItem('usuario')
-    localStorage.removeItem('rol')
-    navigate('/login')
+    logout() // cierra la sesión local y la del Hosted UI de Cognito
   }
 
   const handleGuardarPerfil = async () => {

@@ -6,6 +6,7 @@ import { FaUsers, FaBoxOpen, FaShieldAlt } from "react-icons/fa";
 import { AiFillTags } from "react-icons/ai";
 import { useRef, useEffect, useState } from "react";
 import Swal from 'sweetalert2';
+import { logout } from '../../service/gateway/gatewayService';
 
 interface AdminNavBarProps {
   onLogout: () => void;
@@ -40,10 +41,8 @@ export default function AdminNavBar({ onLogout }: AdminNavBarProps) {
       cancelButtonText: 'Cancelar',
     }).then((result) => {
       if (result.isConfirmed) {
-        localStorage.removeItem("token");
-        localStorage.removeItem("usuario");
-        localStorage.removeItem("rol");
         onLogout();
+        logout(); // cierra la sesión local y la del Hosted UI de Cognito
         navigate("/");
       }
     });

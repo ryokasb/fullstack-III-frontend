@@ -59,7 +59,7 @@ export default function Home() {
               destacados.map(producto => (
                 <div key={producto.id} className="game-card">
                   <img
-                                src={`http://localhost:8080/uploads/productos/` + producto.imagen}
+                                src={`${import.meta.env.VITE_API_URL ?? "http://localhost:8080"}/uploads/productos/` + producto.imagen}
                                 alt={producto.nombre}
                              />
                   <h4>{producto.nombre}</h4>
